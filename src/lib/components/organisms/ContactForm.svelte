@@ -167,7 +167,7 @@
       <div class="contact-link-item">
         <span class="link-label">LINKEDIN</span>
         <div class="link-row">
-          <a href="https://www.linkedin.com/in/tristan-katte" target="_blank" rel="noopener noreferrer" class="link-value">WWW.LINKEDIN.COM/IN/TRISTAN-KATTE</a>
+          <a href="https://www.linkedin.com/in/tristan-katte-600b53148/" target="_blank" rel="noopener noreferrer" class="link-value">WWW.LINKEDIN.COM/IN/TRISTAN-KATTE</a>
           <span class="link-arrow">↗</span>
         </div>
         <div class="link-divider"></div>

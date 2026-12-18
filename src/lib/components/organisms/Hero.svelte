@@ -20,7 +20,7 @@
 
   const stats = [
     { value: 8, suffix: "+", label: "Projects Built" },
-    { value: 5, suffix: "+", label: "Years Building the Web" },
+    { value: 4, suffix: "+", label: "Years Building the Web" },
     { value: 8, suffix: "+", label: "Technologies Used" },
   ];
 

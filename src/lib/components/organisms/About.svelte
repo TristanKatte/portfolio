@@ -1,5 +1,10 @@
+<script module>
+  // Survives remounts (e.g. coming back from a project page), so each heading scrambles once per visit.
+  const scrambled = new Set();
+</script>
+
 <script>
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import ScrollIndicator from "../atoms/ScrollIndicator.svelte";
   import AboutIntro from "../molecules/AboutIntro.svelte";
   import Timeline from "../molecules/Timeline.svelte";
@@ -8,23 +13,34 @@
 
   let aboutHeadingEl;
   let expHeadingEl;
+  const triggers = [];
+  let destroyed = false;
+
+  onDestroy(() => {
+    destroyed = true;
+    triggers.forEach((t) => t.kill());
+  });
 
   onMount(async () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (scrambled.has("about") && scrambled.has("experience")) return;
 
     const gsap = (await import("gsap")).default;
     const ScrollTrigger = (await import("gsap/ScrollTrigger")).default;
     const ScrambleTextPlugin = (await import("gsap/ScrambleTextPlugin")).default;
     gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+    if (destroyed) return;
 
     const chars = "01アイウエOカキクケCO!@#$%";
 
-    function scrambleHeading(el, line1Text, line2Text) {
-      ScrollTrigger.create({
+    function scrambleHeading(key, el, line1Text, line2Text) {
+      if (scrambled.has(key)) return;
+      triggers.push(ScrollTrigger.create({
         trigger: el,
         start: "top 80%",
         once: true,
         onEnter() {
+          scrambled.add(key);
           const [plain, accent] = el.querySelectorAll("span");
           gsap.to(plain, {
             duration: 1.5,
@@ -38,11 +54,11 @@
             ease: "none",
           });
         },
-      });
+      }));
     }
 
-    scrambleHeading(aboutHeadingEl, "Bridging design & development", "to create accessible, intuitive and engaging user experiences.");
-    scrambleHeading(expHeadingEl, "From design foundations ", "to frontend development.");
+    scrambleHeading("about", aboutHeadingEl, "Bridging design & development", "to create accessible, intuitive and engaging user experiences.");
+    scrambleHeading("experience", expHeadingEl, "From design foundations ", "to frontend development.");
   });
 
   
@@ -62,7 +78,7 @@
 
   const stats = [
     { value: "4+", label: "Years Designing for the Web" },
-    { value: "24", label: "Projects built" },
+    { value: "8", label: "Projects built" },
     { value: "8+", label: "Technologies used" },
     { value: "100%", label: "Accessible mindset" },
   ];

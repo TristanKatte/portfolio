@@ -4,7 +4,7 @@
 
 <div class="buttons">
   <Button label="View projects" href="#work" />
-  <Button label="Download CV" href="/curriculum_vitae-1.pdf" variant="secondary" />
+  <Button label="Download CV" href="/CV_Tristan_Katte.pdf" variant="secondary" />
 </div>
 
 <style>

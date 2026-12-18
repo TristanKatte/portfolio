@@ -1,6 +1,11 @@
+<script module>
+  // Survives remounts (e.g. coming back from a project page), so the heading scrambles once per visit.
+  let headingScrambled = false;
+</script>
+
 <script>
   import ScrollIndicator from "../atoms/ScrollIndicator.svelte";
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
 
   const projects = [
     {
@@ -85,22 +90,33 @@
 
   const chars = "01アイウエOカキクケCO!@#$%";
 
+  const triggers = [];
+  let destroyed = false;
+
+  onDestroy(() => {
+    destroyed = true;
+    triggers.forEach((t) => t.kill());
+  });
+
   onMount(async () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    gsapInstance = (await import("gsap")).default;
+    const gsap = (await import("gsap")).default;
     const ScrollTrigger = (await import("gsap/ScrollTrigger")).default;
     const ScrambleTextPlugin = (await import("gsap/ScrambleTextPlugin")).default;
-    gsapInstance.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+    gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+    if (destroyed) return;
+    gsapInstance = gsap;
 
     gsapInstance.set(previewEl, { opacity: 0, scale: 0.88, xPercent: -50, yPercent: -50 });
 
-    // Scramble heading on scroll enter
-    ScrollTrigger.create({
+    // Scramble heading on scroll enter, once per visit
+    if (!headingScrambled) triggers.push(ScrollTrigger.create({
       trigger: headingEl,
       start: "top 80%",
       once: true,
       onEnter() {
+        headingScrambled = true;
         const [plain, accent] = headingEl.querySelectorAll("span");
         gsapInstance.to(plain, {
           duration: 1.5,
@@ -114,10 +130,10 @@
           ease: "none",
         });
       },
-    });
+    }));
 
     // Row entrance animations
-    ScrollTrigger.batch(".project-row", {
+    triggers.push(...ScrollTrigger.batch(".project-row", {
       start: "top 92%",
       onEnter: (batch) => {
         gsapInstance.fromTo(
@@ -129,7 +145,7 @@
       onLeaveBack: (batch) => {
         gsapInstance.to(batch, { opacity: 0, y: 28, duration: 0.35, ease: "power2.in" });
       },
-    });
+    }));
   });
 
   function handleMouseEnter(project, e) {
