@@ -201,6 +201,8 @@
           </div>
           <div
             class="project-tags"
+            role="group"
+            aria-label="Technologies"
             on:mouseenter={handleMouseLeave}
             on:mouseleave={(e) => {
               if (e.currentTarget.closest('.project-row')?.matches(':hover')) {
@@ -214,6 +216,8 @@
           </div>
           <div
             class="project-actions"
+            role="group"
+            aria-label="Project links"
             on:mouseenter={handleMouseLeave}
             on:mouseleave={(e) => {
               if (e.currentTarget.closest('.project-row')?.matches(':hover')) {
